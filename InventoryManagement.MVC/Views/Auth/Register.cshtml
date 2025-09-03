@@ -1,0 +1,128 @@
+﻿@model InventoryManagement.WebApi.Models.Users.UserCreateModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center g-4">
+    <!-- Illustration Column (Visible on Desktop, Left Side) -->
+    <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center">
+        <div class="illustration-container w-100 h-100 d-flex align-items-center justify-content-center">
+            <img src="~/images/undraw_environmental-study_c69w.png"
+                 alt="Register Illustration"
+                 class="img-fluid"
+                 style="max-height: 80vh; object-fit: contain;">
+        </div>
+    </div>
+
+    <!-- Registration Form Column -->
+    <div class="col-12 col-lg-6">
+        <div class="p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-primary">Create Account</h2>
+                <p class="text-muted">Join us today! Fill in your details below</p>
+            </div>
+
+            <!-- Registration Form -->
+            <form asp-action="Register" method="post">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FirstName" class="form-label fw-semibold">First Name</label>
+                        <input asp-for="FirstName"
+                               class="form-control form-control-lg rounded-pill px-4 py-2"
+                               placeholder="Enter first name" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="LastName" class="form-label fw-semibold">Last Name</label>
+                        <input asp-for="LastName"
+                               class="form-control form-control-lg rounded-pill px-4 py-2"
+                               placeholder="Enter last name" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold">Email Address</label>
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control form-control-lg rounded-pill px-4 py-2"
+                           placeholder="Enter your email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Phone" class="form-label fw-semibold">Phone Number</label>
+                    <input asp-for="Phone"
+                           class="form-control form-control-lg rounded-pill px-4 py-2"
+                           placeholder="Enter your phone" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-semibold">Password</label>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control form-control-lg rounded-pill px-4 py-2"
+                           placeholder="Create a password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DateOfBirth" class="form-label fw-semibold">Date of Birth</label>
+                    <input asp-for="DateOfBirth"
+                           type="date"
+                           class="form-control form-control-lg rounded-pill px-4 py-2" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill py-2 fw-semibold mt-3">
+                    Create Account
+                </button>
+
+                @if (ViewBag.ApiStatus != null)
+                {
+                    <div class="alert alert-info mt-3 rounded-pill text-center small">
+                        <strong>API Response:</strong> @ViewBag.ApiStatus
+                    </div>
+                }
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="mb-0 text-muted">
+                    Already have an account?
+                    <a asp-controller="Auth" asp-action="Login" class="text-primary fw-semibold text-decoration-none">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add fade-in effect when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        const mainContent = document.querySelector('main') || document.querySelector('.row');
+        if (mainContent) {
+            mainContent.classList.add('fade-in');
+        }
+    });
+
+    // Add fade-out effect when clicking links
+    document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (link && link.href && !link.target && !e.ctrlKey && !e.metaKey) {
+            const mainContent = document.querySelector('main') || document.querySelector('.row');
+            if (mainContent) {
+                e.preventDefault();
+                mainContent.classList.add('fade-out');
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 300);
+            }
+        }
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

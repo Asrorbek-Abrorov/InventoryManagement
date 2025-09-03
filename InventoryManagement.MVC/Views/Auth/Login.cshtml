@@ -1,0 +1,113 @@
+﻿@model InventoryManagement.WebApi.Models.Accounts.LoginModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="row justify-content-center g-4">
+    <div class="col-12 col-lg-6">
+        <div class="p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-primary">Welcome Back</h2>
+                <p class="text-muted">Please sign in to your account</p>
+            </div>
+
+            <!-- Google Sign In Button -->
+            <button class="btn btn-outline-secondary w-100 mb-3 d-flex align-items-center justify-content-center gap-2">
+                <i class="fab fa-google"></i>
+                Sign in with Google
+            </button>
+
+            <div class="divider d-flex align-items-center my-4">
+                <p class="text-center fw-bold mx-3 mb-0 text-muted">OR</p>
+            </div>
+
+            <!-- Login Form -->
+            <form asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label asp-for="Phone" class="form-label fw-semibold">Phone number</label>
+                    <input asp-for="Phone"
+                           class="form-control form-control-lg rounded-pill px-4 py-2"
+                           placeholder="Enter your phone number" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-semibold">Password</label>
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control form-control-lg rounded-pill px-4 py-2"
+                           placeholder="Enter your password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                        <label class="form-check-label text-muted" for="rememberMe">
+                            Remember me
+                        </label>
+                    </div>
+                    <a asp-controller="Auth" asp-action="SendCode" class="text-primary text-decoration-none">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill py-2 fw-semibold">
+                    Sign In
+                </button>
+
+                @if (ViewBag.ApiStatus != null)
+                {
+                    <div class="alert alert-info mt-3 rounded-pill text-center small">
+                        <strong>API Response:</strong> @ViewBag.ApiStatus
+                    </div>
+                }
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="mb-0 text-muted">
+                    Don't have an account?
+                    <a asp-controller="Auth" asp-action="Register" class="text-primary fw-semibold text-decoration-none">Register now</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Illustration Column (Hidden on Mobile) -->
+    <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center">
+        <div class="illustration-container w-100 h-100 d-flex align-items-center justify-content-center">
+            <img src="~/images/undraw_environmental-study_c69w.png"
+                 alt="Login Illustration"
+                 class="img-fluid"
+                 style="max-height: 80vh; object-fit: contain;">
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add fade-in effect when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        const mainContent = document.querySelector('main') || document.querySelector('.row');
+        if (mainContent) {
+            mainContent.classList.add('fade-in');
+        }
+    });
+
+    // Add fade-out effect when clicking links
+    document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (link && link.href && !link.target && !e.ctrlKey && !e.metaKey) {
+            const mainContent = document.querySelector('main') || document.querySelector('.row');
+            if (mainContent) {
+                e.preventDefault();
+                mainContent.classList.add('fade-out');
+                setTimeout(() => {
+                    window.location.href = link.href;
+                }, 300);
+            }
+        }
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

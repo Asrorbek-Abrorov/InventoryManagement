@@ -1,0 +1,368 @@
+﻿@using System.Text.Json
+@model List<InventoryManagement.WebApi.Models.Users.UserViewModel>
+
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<!-- Bootstrap Icons CDN -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="text-primary fw-bold">
+                <i class="bi bi-people-fill me-2"></i>Users Management
+            </h2>
+            <p class="text-muted">Search, sort, and manage users instantly — all locally.</p>
+        </div>
+    </div>
+
+    <!-- Filter Form (Client-Side Only) -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel me-1"></i> Search & Filter
+            </h5>
+        </div>
+        <div class="card-body">
+            <form class="row g-3" onsubmit="return false;">
+                <!-- Search -->
+                <div class="col-md-8">
+                    <label for="search" class="form-label">Search Users</label>
+                    <input type="text"
+                           class="form-control form-control-sm"
+                           id="search"
+                           placeholder="Type to search by name, email, or phone..." />
+                </div>
+
+                <!-- Reset Button -->
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="button"
+                            class="btn btn-outline-secondary btn-sm px-4"
+                            onclick="resetFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filters
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- API Status Alert -->
+    @if (ViewBag.ApiStatus != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <span>@ViewBag.ApiStatus</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Users Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="usersTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="sortable" data-sort="Id">
+                                ID <i class="bi bi-sort-down-alt sort-icon ms-1"></i>
+                            </th>
+                            <th class="sortable" data-sort="FirstName">
+                                First Name <i class="bi bi-sort-down-alt sort-icon ms-1"></i>
+                            </th>
+                            <th class="sortable" data-sort="LastName">
+                                Last Name <i class="bi bi-sort-down-alt sort-icon ms-1"></i>
+                            </th>
+                            <th class="sortable" data-sort="Email">
+                                Email <i class="bi bi-sort-down-alt sort-icon ms-1"></i>
+                            </th>
+                            <th class="sortable" data-sort="Phone">
+                                Phone <i class="bi bi-sort-down-alt sort-icon ms-1"></i>
+                            </th>
+                            <th class="sortable" data-sort="DateOfBirth">
+                                DOB <i class="bi bi-sort-down-alt sort-icon ms-1"></i>
+                            </th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white small text-muted border-top">
+            Showing <strong><span id="visibleCount">0</span></strong> matching user(s).
+        </div>
+    </div>
+</div>
+
+<!-- Hidden JSON Data for Client-Side Use -->
+<script type="application/json" id="allUsersData">
+    @Html.Raw(JsonSerializer.Serialize(Model))
+</script>
+
+<!-- Client-Side Logic -->
+<script>
+    let allUsers = [];
+    let filteredUsers = [];
+    let currentSort = { key: 'Id', direction: 'asc' };
+
+    // DOM Loaded
+    document.addEventListener('DOMContentLoaded', function () {
+        const dataElement = document.getElementById('allUsersData');
+        if (dataElement) {
+            try {
+                allUsers = JSON.parse(dataElement.textContent);
+                filteredUsers = [...allUsers];
+                console.log("✅ Users loaded:", allUsers);
+            } catch (e) {
+                console.error("❌ JSON parse error:", e);
+            }
+        } else {
+            console.error("❌ #allUsersData element not found!");
+        }
+
+        // Setup sorting
+        const headers = document.querySelectorAll('.sortable');
+        headers.forEach(header => {
+            const icon = header.querySelector('.sort-icon');
+            if (!icon) {
+                console.warn("❌ Missing .sort-icon in:", header);
+                return;
+            }
+
+            header.addEventListener('click', () => {
+                const key = header.getAttribute('data-sort');
+
+                if (currentSort.key === key) {
+                    currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                } else {
+                    currentSort = { key, direction: 'asc' };
+                }
+
+                // Reset icons
+                document.querySelectorAll('.sort-icon').forEach(i => {
+                    i.classList.remove('bi-sort-up-alt', 'bi-sort-down-alt');
+                    i.classList.add('bi-sort-down-alt');
+                    i.style.opacity = '0.4';
+                });
+
+                icon.classList.remove('bi-sort-down-alt', 'bi-sort-up-alt');
+                icon.classList.add(currentSort.direction === 'asc' ? 'bi-sort-up-alt' : 'bi-sort-down-alt');
+                icon.style.opacity = '1';
+
+                sortUsers();
+            });
+        });
+
+        // Setup search
+        const searchInput = document.getElementById('search');
+        if (searchInput) {
+            searchInput.addEventListener('input', filterUsers);
+        }
+
+        // Initial render
+        filterUsers();
+    });
+
+    // Escape HTML
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return isNaN(date) ? '' : date.toISOString().split('T')[0];
+    }
+
+    function renderUsers(users) {
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = '';
+
+        if (users.length === 0) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td colspan="7" class="text-center py-5 text-muted">
+                    <i class="bi bi-people" style="font-size: 2rem; opacity: 0.4;"></i>
+                    <div class="mt-2">No users found</div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        } else {
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.style.cursor = "pointer";           // Show hand cursor
+                row.setAttribute('data-id', user.Id);   // Optional: helps debug
+
+                row.innerHTML = `
+                    <td class="text-muted fw-light">${user.Id || ''}</td>
+                    <td>${escapeHtml(user.FirstName || '')}</td>
+                    <td>${escapeHtml(user.LastName || '')}</td>
+                    <td class="text-primary fw-medium">${escapeHtml(user.Email || '')}</td>
+                    <td>${escapeHtml(user.Phone || '')}</td>
+                    <td>${formatDate(user.DateOfBirth)}</td>
+                    <td>
+                        <span class="badge bg-primary bg-opacity-10 text-primary px-2 py-1 rounded-1">
+                            ${escapeHtml(user.Role?.Name || 'User')}
+                        </span>
+                    </td>
+                `;
+
+                // 🔗 Add click event to go to edit page
+                row.addEventListener('click', () => {
+                    window.location.href = `/Users/Edit/${user.Id}`;
+                });
+
+                // ✅ Append the row to the table body
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update counter
+        document.getElementById('visibleCount').textContent = users.length;
+    }
+
+    function filterUsers() {
+        const query = (document.getElementById('search')?.value || '').toLowerCase().trim();
+        filteredUsers = allUsers.filter(u =>
+            (u.FirstName?.toLowerCase().includes(query)) ||
+            (u.LastName?.toLowerCase().includes(query)) ||
+            (`${u.FirstName} ${u.LastName}`.toLowerCase().includes(query)) ||
+            (u.Email?.toLowerCase().includes(query)) ||
+            (u.Phone?.toLowerCase().includes(query))
+        );
+        sortUsers();
+    }
+
+        function sortUsers() {
+            const { key, direction } = currentSort;
+
+            console.log("Sorting by:", key, "| Direction:", direction);
+
+            filteredUsers.sort((a, b) => {
+                let valA = a[key];
+                let valB = b[key];
+
+                // Handle null/undefined
+                if (valA == null || valA === undefined) valA = '';
+                if (valB == null || valB === undefined) valB = '';
+
+                // Special: Date of Birth
+                if (key === 'DateOfBirth') {
+                    valA = new Date(valA) || new Date(0); // Fallback to epoch
+                    valB = new Date(valB) || new Date(0);
+                }
+                // Strings: normalize to lowercase for fair comparison
+                else if (typeof valA === 'string') {
+                    valA = valA.toLowerCase().trim();
+                    valB = valB.toLowerCase().trim();
+                }
+
+                // Final comparison
+                if (valA < valB) return direction === 'asc' ? -1 : 1;
+                if (valA > valB) return direction === 'asc' ? 1 : -1;
+                return 0;
+        });
+
+        renderUsers(filteredUsers);
+    }
+
+    window.resetFilters = () => {
+        const search = document.getElementById('search');
+        if (search) search.value = '';
+        filterUsers();
+    };
+</script>
+
+<!-- Custom Styles -->
+<style>
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .sortable:hover {
+            color: #0d6efd;
+        }
+
+    .sort-icon {
+        opacity: 0;
+        font-size: 0.8rem;
+    }
+
+    .sortable:hover .sort-icon {
+        opacity: 0.6;
+    }
+
+    .table th, .table td {
+        vertical-align: middle;
+        font-size: 0.96rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+        transition: background-color 0.2s ease;
+    }
+
+    .card {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+    }
+
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    .badge {
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .card-footer {
+        background-color: #f8f9fa;
+    }
+
+    .btn-close {
+        font-size: 0.9rem;
+    }
+
+    .sortable {
+        cursor: pointer;
+        position: relative;
+        user-select: none;
+    }
+
+        .sortable:hover .sort-icon {
+            opacity: 1 !important;
+        }
+
+    .sort-icon {
+        opacity: 0.4;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+</style>

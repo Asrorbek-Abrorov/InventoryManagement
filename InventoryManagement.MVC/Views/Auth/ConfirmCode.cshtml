@@ -1,0 +1,85 @@
+﻿@model InventoryManagement.WebApi.Models.Accounts.ConfirmCodeModel
+@{
+    ViewData["Title"] = "Confirm Code";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                        <i class="fas fa-key fa-2x text-success"></i>
+                    </div>
+                    <h3 class="card-title">Confirm Verification Code</h3>
+                    <p class="text-muted">Enter the code sent to your phone number</p>
+                    <div class="alert alert-light border d-inline-block">
+                        <i class="fas fa-mobile-alt me-2"></i><strong>@Model.Phone</strong>
+                    </div>
+                </div>
+
+                @if (TempData["ApiStatus"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        @TempData["ApiStatus"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (ViewBag.ApiStatus != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @ViewBag.ApiStatus
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <form asp-action="ConfirmCode" method="post">
+                    <input type="hidden" asp-for="Phone" />
+
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            <input asp-for="Code" class="form-control form-control-lg text-center" placeholder="Enter the code" maxlength="6" />
+                            <label asp-for="Code">Verification Code</label>
+                            <span asp-validation-for="Code" class="text-danger"></span>
+                        </div>
+                        <div class="form-text text-center">
+                            <i class="fas fa-clock me-1"></i>Code expires in 10 minutes
+                        </div>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check-circle me-2"></i>Confirm Code
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <a asp-action="SendCode" asp-route-phone="@Model.Phone" class="text-decoration-none">
+                            <i class="fas fa-redo me-1"></i>Resend Code
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        // Auto-focus on the code input field
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('Code').focus();
+
+            // Auto-advance to submit when 6 digits are entered
+            document.getElementById('Code').addEventListener('input', function() {
+                if (this.value.length === 6) {
+                    this.form.submit();
+                }
+            });
+        });
+    </script>
+}

@@ -21,6 +21,7 @@ public class Program
             options.Conventions.Add(new RouteTokenTransformerConvention(new RouteHelper())));
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.ConfigureSwagger();
+        builder.Services.AddSwaggerGen();
 
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultDbConnection")));

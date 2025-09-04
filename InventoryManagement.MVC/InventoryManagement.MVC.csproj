@@ -5,10 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\InventoryManagement.WebApi\InventoryManagement.WebApi.csproj" />
-  </ItemGroup>
+	<PropertyGroup>
+		<PublishDir>bin\Release\net8.0\publish\MVC\</PublishDir>
+	</PropertyGroup>
 
   <ItemGroup>
     <Folder Include="Areas\Auth\Controllers\" />

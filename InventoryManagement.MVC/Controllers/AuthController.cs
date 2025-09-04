@@ -12,7 +12,7 @@ namespace InventoryManagement.MVC.Controllers;
 public class AuthController : Controller
 {
     private readonly HttpClient _httpClient;
-    private readonly Uri baseAddress = new Uri("https://localhost:7009/api/");
+    private readonly Uri baseAddress = new Uri("https://inventorymanagementwebapi20250904013224-dmbvbreme4e8fycd.canadacentral-01.azurewebsites.net/api/");
 
     public AuthController()
     {

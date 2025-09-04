@@ -16,7 +16,7 @@ public class UsersController : Controller
     public UsersController()
     {
         _httpClient = new HttpClient();
-        _httpClient.BaseAddress = new Uri("https://localhost:7009/api/"); // Your Web API base
+        _httpClient.BaseAddress = new Uri("https://inventorymanagementwebapi20250904013224-dmbvbreme4e8fycd.canadacentral-01.azurewebsites.net/api/"); // Your Web API base
     }
     [HttpGet]
     public IActionResult Index() => View();

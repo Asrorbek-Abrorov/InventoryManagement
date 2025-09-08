@@ -41,14 +41,15 @@ public class UserService(IUnitOfWork unitOfWork, IMemoryCache memoryCache) : IUs
         if (alreadyExistUser is not null)
             throw new AlreadyExistException($"This user already exists with this phone={user.Phone}");
 
-        var existRole = await unitOfWork.UserRoles.SelectAsync(role => role.Id == existUser.RoleId)
-            ?? throw new NotFoundException($"Role is not found with this ID={existUser.Role}");
+        var existRole = await unitOfWork.UserRoles.SelectAsync(role => role.Id == user.RoleId)
+            ?? throw new NotFoundException($"Role is not found with this ID={user.RoleId}");
 
         existUser.Phone = user.Phone;
         existUser.Email = user.Email;
         existUser.LastName = user.LastName;
         existUser.FirstName = user.FirstName;
         existUser.DateOfBirth = user.DateOfBirth;
+        existUser.RoleId = user.RoleId;
         existUser.UpdatedByUserId = HttpContextHelper.UserId;
 
         await unitOfWork.Users.UpdateAsync(existUser);

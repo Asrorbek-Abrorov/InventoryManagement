@@ -46,7 +46,16 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Date of Birth</label>
-                        <input type="date" class="form-control" name="DateOfBirth" value="@Model.DateOfBirth:yyyy-MM-dd}" required />
+                        <input type="date" class="form-control" name="DateOfBirth" value="@Model.DateOfBirth.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" name="RoleId" required>
+                            <option value="">-- Select Role --</option>
+                            <option value="1" selected="@(Model.Role.Id == 1 ? "selected" : null)">Admin</option>
+                            <option value="2" selected="@(Model.Role.Id == 2 ? "selected" : null)">User</option>
+                            <option value="3" selected="@(Model.Role.Id == 3 ? "selected" : null)">Blocked</option>
+                        </select>
                     </div>
                 </div>
 

@@ -16,7 +16,7 @@ public class UsersController : Controller
     public UsersController()
     {
         _httpClient = new HttpClient();
-        _httpClient.BaseAddress = new Uri("https://inventorymanagementwebapi20250904013224-dmbvbreme4e8fycd.canadacentral-01.azurewebsites.net/api/"); // Your Web API base
+        _httpClient.BaseAddress = new Uri("https://inventorymanagementwebapi20250904013224-dmbvbreme4e8fycd.canadacentral-01.azurewebsites.net/api/");
     }
     [HttpGet]
     public IActionResult Index() => View();
@@ -27,7 +27,6 @@ public class UsersController : Controller
         return View();
     }
 
-    // 👉 CREATE USER (POST)
     [HttpPost("Create")]
     public IActionResult Create(UserCreateModel user)
     {
@@ -45,7 +44,6 @@ public class UsersController : Controller
             }
             else
             {
-                // Handle specific status codes with user-friendly messages
                 switch (response.StatusCode)
                 {
                     case HttpStatusCode.Conflict: // 409
@@ -53,7 +51,6 @@ public class UsersController : Controller
                         break;
 
                     case HttpStatusCode.BadRequest: // 400
-                                                    // Try to parse validation errors from API response
                         string errorResponse = response.Content.ReadAsStringAsync().Result;
                         try
                         {
@@ -84,7 +81,6 @@ public class UsersController : Controller
         return View(user);
     }
 
-    // 👉 GET ALL USERS
     [HttpGet("GetUsers")]
     public IActionResult GetUsers(int? pageIndex = 1, int? pageSize = 10, string orderBy = "Id", string orderType = "asc", string? search = null)
     {
@@ -94,7 +90,7 @@ public class UsersController : Controller
         if (string.IsNullOrEmpty(token))
         {
             ViewBag.ApiStatus = "⚠️ You must be logged in first!";
-            return RedirectToAction("Login", "Auth"); // Redirect to Home/Login
+            return RedirectToAction("Login", "Auth");
         }
 
         _httpClient.DefaultRequestHeaders.Authorization =
@@ -118,7 +114,6 @@ public class UsersController : Controller
             ViewBag.ApiStatus = $"❌ Load Failed: {(int)response.StatusCode} - {response.ReasonPhrase}";
         }
 
-        // Preserve filter parameters
         ViewData["PageIndex"] = pageIndex ?? 1;
         ViewData["PageSize"] = pageSize ?? 10;
         ViewData["OrderBy"] = orderBy;
